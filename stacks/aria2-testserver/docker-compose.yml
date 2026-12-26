@@ -1,0 +1,42 @@
+# Observation instrument for the Fitbit Aria 2 project (see ../../aria2-scale.md):
+# stands in for the Fitbit cloud on plain HTTP port 80, the port the scale
+# hardcodes, so its real bytes can be read. Two services: the fork's Python 2
+# testserver (the answer path, kept faithful) and a Python 3 recorder that
+# ships every spooled exchange into the house MongoDB.
+# Local build from the vendored Dockerfile; no registry image. Watchtower is
+# opt-in by label and neither service carries the label, so neither is touched.
+services:
+  aria2-testserver:
+    build: .
+    image: helvetic-testserver:latest
+    container_name: aria2-testserver
+    restart: unless-stopped
+    ports:
+      # The internal stack's Traefik owns port 80 and passes the scale through.
+      - "8180:8000"
+    volumes:
+      - /srv/data/aria2-testserver/spool:/spool
+    environment:
+      - HEL_SPOOL=/spool/exchanges.jsonl
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  aria2-recorder:
+    build: ./recorder
+    image: aria2-recorder:latest
+    container_name: aria2-recorder
+    restart: unless-stopped
+    environment:
+      - ARIA2_MONGO_URI=${ARIA2_MONGO_URI}
+    volumes:
+      - /srv/data/aria2-testserver/spool:/spool
+    depends_on:
+      - aria2-testserver
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
