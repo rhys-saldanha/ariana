@@ -393,6 +393,11 @@ thread contents were read from search-engine indexes.
 
 ## Log
 
+- 30 Dec 2026: test setup removed. Deleted the UniFi firewall rules `Aria2: scale to
+  testserver` and `Aria2: scale HTTPS capture`, the NAT rule, the static DNS records for
+  `aria.fitbit.com`, `www.fitbit.com` and `*.lb.fitbit.com`, the testserver, recorder and
+  capture containers and images, and the Traefik port 80 route. The wiring described above is
+  history. Kept: `/srv/data/aria2-testserver/`, Mongo `aria2` and its user, the scale's SSID.
 - 14 Dec 2026: plan written. SSID `<scale-ssid>` created on the restricted VLAN
   (VLAN 20), WPA2-PSK; PSK stored
   as `ARIA2_WIFI_PSK`. Also re-stored `RESTRICTED_WIFI_PSK` with the existing
